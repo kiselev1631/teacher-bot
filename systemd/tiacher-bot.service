@@ -1,0 +1,16 @@
+[Unit]
+Description=Teacher Telegram Bot
+After=network.target
+
+[Service]
+User=teacher
+Group=teacher
+WorkingDirectory=/var/www/teacher-bot/src
+Environment="PATH=/var/www/teacher-bot/venv/bin"
+Environment="BOT_TOKEN=8197207513:AAHYtjVS6LcfBytJ6n3LYbO5aTpgptXgpWw"
+ExecStart=/var/www/teacher-bot/venv/bin/python bot.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>УчениЧОК - Панель преподавателя</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 50%, #FFFFFF 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Анимированные облака */
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.6;
+            animation: float 25s infinite linear;
+        }
+
+        .cloud:nth-child(1) { width: 100px; height: 50px; top: 5%; left: -120px; animation-delay: 0s; }
+        .cloud:nth-child(2) { width: 80px; height: 40px; top: 15%; right: -100px; animation-delay: 8s; }
+        .cloud:nth-child(3) { width: 120px; height: 60px; top: 25%; left: -140px; animation-delay: 16s; }
+
+        @keyframes float {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 200px)); }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .step-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4, #45B7D1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ddd;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .step.active {
+            background: linear-gradient(45deg, #667EEA, #764BA2);
+            color: white;
+        }
+
+        .step.completed {
+            background: #28A745;
+            color: white;
+        }
+
+        .step-line {
+            height: 2px;
+            background: #ddd;
+            flex: 1;
+            margin: 0 10px;
+            position: relative;
+            top: -20px;
+        }
+
+        .step-line.active {
+            background: linear-gradient(45deg, #667EEA, #764BA2);
+        }
+
+        h2 {
+            color: #2C3E50;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #34495E;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E1E8ED;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667EEA;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .option-input {
+            padding: 10px;
+            border: 2px solid #E1E8ED;
+            border-radius: 8px;
+            transition: border-color 0.3s ease;
+        }
+
+        .option-input:focus {
+            border-color: #667EEA;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667EEA, #764BA2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6C757D;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5A6268;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #28A745, #20C997);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .test-info {
+            background: linear-gradient(135deg, #E3F2FD, #F3E5F5);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #667EEA;
+            animation: highlight 0.5s ease-out;
+        }
+
+        @keyframes highlight {
+            0% { background: linear-gradient(135deg, #FFF3CD, #FFF3CD); }
+            100% { background: linear-gradient(135deg, #E3F2FD, #F3E5F5); }
+        }
+
+        .success {
+            color: #28A745;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .error {
+            color: #DC3545;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .question-preview {
+            background: #F8F9FA;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #667EEA;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .step-container {
+                padding: 20px;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Анимированные облака -->
+    <div class="cloud"></div>
+    <div class="cloud"></div>
+    <div class="cloud"></div>
+
+    <div class="container">
+        <div class="logo">УчениЧОК</div>
+
+        <!-- Регистрация преподавателя -->
+        <div id="register-section" class="step-container">
+            <h2>👨‍🏫 Регистрация преподавателя</h2>
+            <div class="form-group">
+                <label for="teacher-name">Ваше ФИО:</label>
+                <input type="text" id="teacher-name" placeholder="Введите ваше полное имя">
+            </div>
+            <div class="form-group">
+                <label for="teacher-email">Email (необязательно):</label>
+                <input type="email" id="teacher-email" placeholder="your.email@example.com">
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="registerTeacher()">Зарегистрироваться</button>
+            </div>
+        </div>
+
+        <!-- Создание теста - пошаговый процесс -->
+        <div id="create-test-section" class="step-container hidden">
+            <div class="step-indicator">
+                <div class="step active" id="step-1">1</div>
+                <div class="step-line" id="line-1"></div>
+                <div class="step" id="step-2">2</div>
+                <div class="step-line" id="line-2"></div>
+                <div class="step" id="step-3">3</div>
+                <div class="step-line" id="line-3"></div>
+                <div class="step" id="step-4">4</div>
+            </div>
+
+            <!-- Шаг 1: Название теста -->
+            <div id="step1-content">
+                <h2>📝 Шаг 1: Название теста</h2>
+                <div class="form-group">
+                    <label for="test-title">Введите название теста:</label>
+                    <input type="text" id="test-title" placeholder="Например: Тест по английскому языку - Грамматика">
+                </div>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="nextStep(1)">Далее →</button>
+                </div>
+            </div>
+
+            <!-- Шаг 2: Первый вопрос -->
+            <div id="step2-content" class="hidden">
+                <h2>❓ Шаг 2: Добавьте первый вопрос</h2>
+                <div id="question-form">
+                    <div class="form-group">
+                        <label for="question-text">Текст вопроса:</label>
+                        <textarea id="question-text" rows="3" placeholder="Введите текст вопроса"></textarea>
+                    </div>
+                    <div class="options-grid">
+                        <div class="form-group">
+                            <label for="option-a">Вариант A:</label>
+                            <input type="text" class="option-input" id="option-a" placeholder="Ответ A">
+                        </div>
+                        <div class="form-group">
+                            <label for="option-b">Вариант B:</label>
+                            <input type="text" class="option-input" id="option-b" placeholder="Ответ B">
+                        </div>
+                        <div class="form-group">
+                            <label for="option-c">Вариант C:</label>
+                            <input type="text" class="option-input" id="option-c" placeholder="Ответ C">
+                        </div>
+                        <div class="form-group">
+                            <label for="option-d">Вариант D:</label>
+                            <input type="text" class="option-input" id="option-d" placeholder="Ответ D">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="correct-answer">Правильный ответ:</label>
+                        <select id="correct-answer">
+                            <option value="">Выберите правильный ответ</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="question-points">Баллы за вопрос:</label>
+                        <input type="number" id="question-points" value="1" min="1" max="10">
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep(2)">← Назад</button>
+                    <button class="btn-primary" onclick="addQuestion()">Добавить вопрос</button>
+                </div>
+            </div>
+
+            <!-- Шаг 3: Просмотр и редактирование вопросов -->
+            <div id="step3-content" class="hidden">
+                <h2>📋 Шаг 3: Ваши вопросы</h2>
+                <div id="questions-preview"></div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep(3)">← Назад</button>
+                    <button class="btn-primary" onclick="nextStep(3)">Далее →</button>
+                </div>
+            </div>
+
+            <!-- Шаг 4: Завершение -->
+            <div id="step4-content" class="hidden">
+                <h2>✅ Шаг 4: Завершение создания теста</h2>
+                <div id="final-test-info" class="test-info">
+                    <h3>Тест готов!</h3>
+                    <p>Ваш тест был успешно создан. Вот данные для доступа:</p>
+                    <p><strong>ID теста:</strong> <span id="final-test-id"></span></p>
+                    <p><strong>Пароль:</strong> <span id="final-test-password"></span></p>
+                    <p style="color: #666; font-size: 0.9em;">Отправьте эти данные студентам для прохождения теста.</p>
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep(4)">← Назад</button>
+                    <button class="btn-success" onclick="finishTest()">Готово! Перейти к управлению тестами</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Управление тестами -->
+        <div id="manage-section" class="step-container hidden">
+            <h2>⚙️ Управление тестами</h2>
+            <div class="button-group">
+                <button class="btn-primary" onclick="loadMyTests()">Загрузить мои тесты</button>
+                <button class="btn-success" onclick="createNewTest()">Создать новый тест</button>
+            </div>
+            <div id="tests-list"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentTeacherId = null;
+        let currentTestId = null;
+        let questions = [];
+        let telegramId = null;
+
+        // Инициализация Telegram Web App
+        if (window.Telegram && window.Telegram.WebApp) {
+            const webApp = window.Telegram.WebApp;
+            webApp.ready();
+            webApp.expand();
+
+            // Получаем данные пользователя из Telegram
+            if (webApp.initDataUnsafe && webApp.initDataUnsafe.user) {
+                telegramId = webApp.initDataUnsafe.user.id;
+            }
+        }
+
+        async function registerTeacher() {
+            const name = document.getElementById('teacher-name').value;
+            const email = document.getElementById('teacher-email').value;
+
+            if (!name) {
+                alert('Введите ваше имя');
+                return;
+            }
+
+            if (!telegramId) {
+                telegramId = Date.now(); // Fallback для тестирования
+            }
+
+            try {
+                const response = await fetch('/api/register_teacher', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        telegram_id: telegramId,
+                        name: name,
+                        email: email
+                    })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    currentTeacherId = data.teacher_id;
+                    document.getElementById('register-section').classList.add('hidden');
+                    document.getElementById('manage-section').classList.remove('hidden');
+                } else {
+                    alert('Ошибка регистрации: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ошибка регистрации');
+            }
+        }
+
+        function createNewTest() {
+            document.getElementById('manage-section').classList.add('hidden');
+            document.getElementById('create-test-section').classList.remove('hidden');
+            resetSteps();
+            showStep(1);
+        }
+
+        function resetSteps() {
+            // Сброс всех шагов
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`step${i}-content`).classList.add('hidden');
+                document.getElementById(`step-${i}`).classList.remove('active', 'completed');
+                document.getElementById(`line-${i-1}`)?.classList.remove('active');
+            }
+            document.getElementById('step-1').classList.add('active');
+            questions = [];
+            currentTestId = null;
+        }
+
+        function showStep(stepNumber) {
+            // Скрываем все шаги
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`step${i}-content`).classList.add('hidden');
+            }
+
+            // Показываем нужный шаг
+            document.getElementById(`step${stepNumber}-content`).classList.remove('hidden');
+
+            // Обновляем индикатор шагов
+            for (let i = 1; i <= 4; i++) {
+                const stepEl = document.getElementById(`step-${i}`);
+                if (i < stepNumber) {
+                    stepEl.classList.add('completed');
+                    stepEl.classList.remove('active');
+                } else if (i === stepNumber) {
+                    stepEl.classList.add('active');
+                    stepEl.classList.remove('completed');
+                } else {
+                    stepEl.classList.remove('active', 'completed');
+                }
+            }
+
+            // Обновляем линии
+            for (let i = 1; i <= 3; i++) {
+                const lineEl = document.getElementById(`line-${i}`);
+                if (i < stepNumber) {
+                    lineEl.classList.add('active');
+                } else {
+                    lineEl.classList.remove('active');
+                }
+            }
+        }
+
+        function nextStep(currentStep) {
+            if (currentStep === 1) {
+                const title = document.getElementById('test-title').value;
+                if (!title) {
+                    alert('Введите название теста');
+                    return;
+                }
+                showStep(2);
+            } else if (currentStep === 3) {
+                if (questions.length === 0) {
+                    alert('Добавьте хотя бы один вопрос');
+                    return;
+                }
+                showStep(4);
+            }
+        }
+
+        function prevStep(currentStep) {
+            showStep(currentStep - 1);
+        }
+
+        function addQuestion() {
+            const questionText = document.getElementById('question-text').value;
+            const optA = document.getElementById('option-a').value;
+            const optB = document.getElementById('option-b').value;
+            const optC = document.getElementById('option-c').value;
+            const optD = document.getElementById('option-d').value;
+            const correct = document.getElementById('correct-answer').value;
+            const points = document.getElementById('question-points').value;
+
+            if (!questionText || !optA || !optB || !optC || !optD || !correct) {
+                alert('Заполните все поля');
+                return;
+            }
+
+            const question = {
+                text: questionText,
+                options: [optA, optB, optC, optD],
+                correct: correct,
+                points: parseInt(points)
+            };
+
+            questions.push(question);
+
+            // Очищаем форму
+            document.getElementById('question-text').value = '';
+            document.getElementById('option-a').value = '';
+            document.getElementById('option-b').value = '';
+            document.getElementById('option-c').value = '';
+            document.getElementById('option-d').value = '';
+            document.getElementById('correct-answer').value = '';
+            document.getElementById('question-points').value = '1';
+
+            // Показываем превью вопросов
+            updateQuestionsPreview();
+            showStep(3);
+        }
+
+        function updateQuestionsPreview() {
+            const container = document.getElementById('questions-preview');
+            container.innerHTML = '';
+
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-preview';
+                questionDiv.innerHTML = `
+                    <h4>Вопрос ${index + 1}</h4>
+                    <p><strong>Текст:</strong> ${q.text}</p>
+                    <p><strong>Варианты:</strong></p>
+                    <ul>
+                        <li>A) ${q.options[0]}</li>
+                        <li>B) ${q.options[1]}</li>
+                        <li>C) ${q.options[2]}</li>
+                        <li>D) ${q.options[3]}</li>
+                    </ul>
+                    <p><strong>Правильный ответ:</strong> ${q.correct}</p>
+                    <p><strong>Баллы:</strong> ${q.points}</p>
+                    <button class="btn-secondary" onclick="editQuestion(${index})" style="margin-right: 10px;">Редактировать</button>
+                    <button class="btn-secondary" onclick="deleteQuestion(${index})" style="background: #DC3545;">Удалить</button>
+                `;
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function editQuestion(index) {
+            const q = questions[index];
+            document.getElementById('question-text').value = q.text;
+            document.getElementById('option-a').value = q.options[0];
+            document.getElementById('option-b').value = q.options[1];
+            document.getElementById('option-c').value = q.options[2];
+            document.getElementById('option-d').value = q.options[3];
+            document.getElementById('correct-answer').value = q.correct;
+            document.getElementById('question-points').value = q.points;
+
+            questions.splice(index, 1);
+            updateQuestionsPreview();
+            showStep(2);
+        }
+
+        function deleteQuestion(index) {
+            if (confirm('Удалить этот вопрос?')) {
+                questions.splice(index, 1);
+                updateQuestionsPreview();
+            }
+        }
+
+        async function finishTest() {
+            const title = document.getElementById('test-title').value;
+
+            try {
+                // Создаем тест
+                const response = await fetch('/api/create_test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: title,
+                        teacher_id: currentTeacherId
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    alert('Ошибка создания теста: ' + data.error);
+                    return;
+                }
+
+                currentTestId = data.test_id;
+                document.getElementById('final-test-id').textContent = data.test_id;
+                document.getElementById('final-test-password').textContent = data.password;
+
+                // Добавляем вопросы
+                for (const question of questions) {
+                    await fetch('/api/add_question', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            test_id: currentTestId,
+                            question_text: question.text,
+                            options: question.options,
+                            correct_answer: question.correct,
+                            points: question.points
+                        })
+                    });
+                }
+
+                showStep(4);
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ошибка создания теста');
+            }
+        }
+
+        async function loadMyTests() {
+            try {
+                const response = await fetch(`/api/get_teacher_tests/${currentTeacherId}`);
+                const tests = await response.json();
+
+                const container = document.getElementById('tests-list');
+                if (tests.length === 0) {
+                    container.innerHTML = '<div class="test-info"><p>У вас пока нет созданных тестов</p></div>';
+                    return;
+                }
+
+                let html = '<div class="test-info"><h3>Ваши тесты:</h3>';
+                tests.forEach(test => {
+                    html += `
+                        <div class="question-preview">
+                            <h4>${test[2]}</h4>
+                            <p><strong>ID:</strong> ${test[0]}</p>
+                            <p><strong>Создан:</strong> ${new Date(test[4]).toLocaleDateString()}</p>
+                            <button class="btn-primary" onclick="viewTestResults('${test[0]}')">Просмотреть результаты</button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ошибка загрузки тестов');
+            }
+        }
+
+        async function viewTestResults(testId) {
+            try {
+                const response = await fetch(`/api/get_test_results/${testId}`);
+                const results = await response.json();
+
+                let html = '<div class="test-info"><h3>Результаты тестирования:</h3>';
+                if (results.length === 0) {
+                    html += '<p>Результатов пока нет</p>';
+                } else {
+                    results.forEach(result => {
+                        const percentage = Math.round((result[3] / result[4]) * 100);
+                        const status = percentage >= 60 ? '✅ Сдано' : '❌ Не сдано';
+                        html += `
+                            <div class="question-preview">
+                                <strong>Студент:</strong> ${result[1]}<br>
+                                <strong>Оценка:</strong> ${result[3]}/${result[4]} (${percentage}%)<br>
+                                <strong>Статус:</strong> ${status}
+                            </div>
+                        `;
+                    });
+                }
+                html += '</div>';
+
+                document.getElementById('tests-list').innerHTML = html;
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ошибка загрузки результатов');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[Unit]
+Description=Teacher Bot Web App
+After=network.target
+
+[Service]
+User=teacher
+Group=teacher
+WorkingDirectory=/var/www/teacher-bot
+Environment="PATH=/var/www/teacher-bot/venv/bin"
+Environment="FLASK_ENV=production"
+Environment="SECRET_KEY=your-production-secret-key"
+Environment="BOT_TOKEN=8197207513:AAHYtjVS6LcfBytJ6n3LYbO5aTpgptXgpWw"
+ExecStart=/var/www/teacher-bot/venv/bin/gunicorn --workers 3 --bind unix:/var/www/teacher-bot/teacher.sock -m 007 web.wsgi:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
